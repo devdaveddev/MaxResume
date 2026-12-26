@@ -29,8 +29,11 @@ Every push to `main` redeploys automatically.
 
 ## Free-tier behaviour
 
-- The service **sleeps after ~15 minutes without traffic**; the next visit takes about a minute to wake it.
-  Open the link a minute before a demo.
-- Without `MONGO_URL`, data is in memory and resets when the service restarts or sleeps. Sample data is one
+- Render puts a free service to sleep after ~15 minutes without traffic. To prevent that, the app pings its own
+  public URL every 10 minutes (it uses `RENDER_EXTERNAL_URL`, which Render sets automatically). Set
+  `KEEP_ALIVE=false` to turn this off.
+- The ping only works while the app is running. If the service does stop, the next visit wakes it in about a minute.
+- Staying awake uses up to 744 of the 750 free instance hours per month, which all free services in the workspace share.
+- Without `MONGO_URL`, data is in memory and resets when the service restarts or redeploys. Sample data is one
   click away in the UI.
 - The demo is public: don't upload real personal data unless `API_KEYS` is set.

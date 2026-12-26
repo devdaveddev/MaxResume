@@ -49,6 +49,10 @@ class Settings(BaseSettings):
 
     static_dir: Path | None = None
 
+    keep_alive: bool = True
+    keep_alive_interval_s: float = Field(default=600, ge=30)
+    render_external_url: str = ""
+
     enable_samples: bool = True
     samples_dir: Path = ROOT / "sample_data"
 

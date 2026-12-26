@@ -26,6 +26,7 @@ from .audit import AuditLog, public_entry
 from .config import get_settings
 from .db import create_store
 from .ingest.detect import EXTENSIONS, MEDIA_TYPES, FileRejected
+from .keepalive import keep_alive
 from .logging_setup import request_id_var, setup_logging
 from .matching.scorer import DEFAULT_WEIGHTS
 from .middleware import RequestContextMiddleware
@@ -49,7 +50,12 @@ async def lifespan(app: FastAPI):
     log.info("Starting MaxResume", extra={"version": settings.app_version, "env": settings.env,
                                           "storage": app.state.store.kind, "auth": bool(settings.api_key_map)})
     asyncio.get_running_loop().run_in_executor(None, _warm_up, app)
+    pinger = None
+    if settings.keep_alive and settings.render_external_url:
+        pinger = asyncio.create_task(keep_alive(settings.render_external_url, settings.keep_alive_interval_s))
     yield
+    if pinger:
+        pinger.cancel()
     log.info("Shutting down")
 
 
